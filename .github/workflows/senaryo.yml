@@ -70,8 +70,8 @@ jobs:
         run: |
           test "$(TZ=Europe/Istanbul date +%F)" = 2026-12-27
           git apply --index "$RUNNER_TEMP/teslim/ek.patch"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit --author='lbasimagriyor <203640336+lbasimagriyor@users.noreply.github.com>' -m 'Günlük 50.000 istek senaryosunu, testini ve raporunu ekle'
+          git config user.name 'lbasimagriyor'
+          git config user.email '203640336+lbasimagriyor@users.noreply.github.com'
+          git commit --author='lbasimagriyor <203640336+lbasimagriyor@users.noreply.github.com>' -m 'Günlük 50.000 istek senaryosunu, testini ve raporunu ekle' -m 'Bu güncelleme GitHub Actions ile otomatik olarak oluşturuldu.'
           git push origin HEAD:main
           test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
