@@ -3,8 +3,9 @@ from reportlab.pdfbase import pdfmetrics as fm
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import simpleSplit
 import csv
+from pathlib import Path
 for k,f in [('r','Regular'),('b','Bold')]:
-    fm.registerFont(TTFont(k,'/usr/share/fonts/truetype/liberation2/LiberationSans-'+f+'.ttf'))
+    fm.registerFont(TTFont(k,str(next(Path('/usr/share/fonts').rglob('LiberationSans-'+f+'.ttf')))))
 ink='#13314B'
 teal='#006F65'
 rust='#A43D13'
@@ -86,4 +87,3 @@ t(52,689,'İlk pozitif kâr 79.001 istekte 0,0015 USD olur. Sabit trafikte alt s
 h(730,'Sınırlılıklar')
 para(752,'Ay 30 gün kabul edildi. Her isteğin satıldığı varsayıldı. Hatalı etiketler ve tekrar denemeleri ölçülmedi. Vergi, depolama ve ağ maliyetleri eklenirse kâr düşebilir.',z=10.5)
 c.save()
-
