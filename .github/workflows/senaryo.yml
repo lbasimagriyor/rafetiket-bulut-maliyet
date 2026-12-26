@@ -1,0 +1,77 @@
+name: RafEtiket ek senaryo
+on:
+  workflow_dispatch:
+  schedule:
+    # UTC, Türkiye saatiyle 10.00 ve iki yedek deneme
+    - cron: '0,35 7 27 12 *'
+    - cron: '35 9 27 12 *'
+
+permissions:
+  contents: read
+concurrency: rafetiket-senaryo
+jobs:
+  hazirla:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      yayin: ${{ steps.kontrol.outputs.yayin }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: kontrol
+        run: |
+          if grep -q '^SENARYOLAR.*50_000' hesapla.py; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "deneme=evet" >> "$GITHUB_OUTPUT"
+          elif [[ "$(TZ=Europe/Istanbul date +%F)" == 2026-12-27 ]]; then
+            echo "yayin=evet" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Hesapla ve doğrula
+        if: steps.kontrol.outputs.deneme || steps.kontrol.outputs.yayin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-liberation2 poppler-utils
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          pip install -q -r requirements.txt reportlab==4.4.10
+          python .github/senaryo.py
+          python -m unittest -v
+          python hesapla.py
+          grep -F '50000,1500000,1499000,2248.5000,120,2368.5000,4500.000,2131.5000' outputs/senaryolar.csv
+          python .github/rapor.py
+          pdftoppm -f 2 -singlefile -r 145 -png rapor.pdf sunum_yedegi
+          pdftoppm -scale-to 850 -png rapor.pdf "$RUNNER_TEMP/sayfa"
+          git diff --binary -- hesapla.py test_hesapla.py README.md outputs rapor.pdf sunum_yedegi.png > "$RUNNER_TEMP/ek.patch"
+          zip -qr "$RUNNER_TEMP/LMS.zip" hesapla.py fiyatlar.json requirements.txt outputs rapor.pdf
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.kontrol.outputs.deneme || steps.kontrol.outputs.yayin
+        with:
+          name: ${{ github.event_name == 'schedule' && 'Teslim' || 'Prova' }}
+          path: |
+            ${{ runner.temp }}/ek.patch
+            ${{ runner.temp }}/sayfa-*.png
+            ${{ runner.temp }}/LMS.zip
+          retention-days: 14
+  yayinla:
+    needs: hazirla
+    if: needs.hazirla.outputs.yayin == 'evet' && github.ref == 'refs/heads/main' && github.event_name == 'schedule'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Teslim
+          path: ${{ runner.temp }}/teslim
+      - name: Test edilmiş değişiklikleri yayımla
+        run: |
+          test "$(TZ=Europe/Istanbul date +%F)" = 2026-12-27
+          git apply --index "$RUNNER_TEMP/teslim/ek.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Günlük 50.000 istek senaryosunu, testini ve raporunu ekle'
+          git push origin HEAD:main
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
