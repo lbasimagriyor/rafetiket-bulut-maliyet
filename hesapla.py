@@ -58,8 +58,9 @@ def grafik():
     import matplotlib.pyplot as plt
 
     # Kırılma noktalarını eklemek doğrusal parçaları çizmek için yeterli.
-    x = sorted({0, KOTA / GUN, SINIR / GUN, *SENARYOLAR})
-    y = [float(aylik_maliyet(n, FIYAT, KOTA)) for n in x]
+    aylar = sorted({0, KOTA, SINIR} | {n * GUN for n in SENARYOLAR})
+    x = [adet / GUN for adet in aylar]
+    y = [float(aylik_maliyet(n, FIYAT, KOTA, gun=1)) for n in aylar]
     fig, ax = plt.subplots(figsize=(10, 4.4), layout="constrained")
     ax.plot(x, y, color="#00786e", linewidth=3)
     ax.fill_between(x, y, color="#e0f4ef")
