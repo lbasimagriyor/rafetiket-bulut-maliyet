@@ -1,0 +1,30 @@
+{
+  "hizmet": "Google Cloud Vision / Label Detection",
+  "para_birimi": "USD",
+  "gun": 30,
+  "kademeler": [
+    {
+      "aylik_ust_sinir": 1000,
+      "birim_usd": 0,
+      "kaynak": "https://cloud.google.com/vision/pricing",
+      "erisim_tarihi": "2026-12-26"
+    },
+    {
+      "aylik_ust_sinir": 5000000,
+      "birim_usd": 0.0015,
+      "kaynak": "https://cloud.google.com/vision/pricing",
+      "erisim_tarihi": "2026-12-26"
+    },
+    {
+      "aylik_ust_sinir": null,
+      "birim_usd": 0.001,
+      "kaynak": "https://cloud.google.com/vision/pricing",
+      "erisim_tarihi": "2026-12-26"
+    }
+  ],
+  "varsayimlar": {
+    "istek_geliri_usd": 0.003,
+    "aylik_sabit_usd": 120,
+    "aciklama": "Eğitim için kurgulanan satış geliri ve işletme bütçesi, sağlayıcı tarifesi değildir."
+  }
+}
