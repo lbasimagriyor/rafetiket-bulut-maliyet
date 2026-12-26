@@ -70,8 +70,10 @@ def grafik():
         tutar = aylik_maliyet(n, FIYAT, KOTA)
         ax.scatter(n, float(tutar), color="#143352", zorder=3)
         etiket = f"{tutar:.2f}".replace(".", ",") + " USD"
-        ax.annotate(etiket, (n, float(tutar)), xytext=(0, 10),
-                    textcoords="offset points", ha="right" if n == max(x) else "left")
+        ax.annotate(etiket, (n, float(tutar)), xytext=(0, 10 if n == max(x) else 26),
+                    textcoords="offset points", ha="right" if n == max(x) else "center",
+                    arrowprops={"arrowstyle": "-", "color": "#567080"})
+    ax.set_xlim(-90000, max(x)*1.05)
     ax.set(xlabel="Günlük istek (bin)", ylabel="Aylık API maliyeti (USD)", ylim=(0, max(y)*1.16))
     ax.xaxis.set_major_formatter(lambda deger, konum: f"{deger / 1000:g}")
     ax.spines[["top", "right"]].set_visible(False)
