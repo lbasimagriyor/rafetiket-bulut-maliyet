@@ -50,3 +50,62 @@ def ilk_kar():
         else:
             alt = orta
     return ust
+
+
+def grafik():
+    import matplotlib
+    matplotlib.use("Agg")  # Ekran açmadan PNG üret.
+    import matplotlib.pyplot as plt
+
+    # Kırılma noktalarını eklemek doğrusal parçaları çizmek için yeterli.
+    x = sorted({0, KOTA / GUN, SINIR / GUN, *SENARYOLAR})
+    y = [float(aylik_maliyet(n, FIYAT, KOTA)) for n in x]
+    fig, ax = plt.subplots(figsize=(10, 4.4), layout="constrained")
+    ax.plot(x, y, color="#00786e", linewidth=3)
+    ax.fill_between(x, y, color="#e0f4ef")
+    ax.axvline(SINIR / GUN, color="#b54c21", linestyle="--")
+    ax.text(SINIR / GUN, max(y) * 0.87, "  İndirim başlar", color="#a2431a")
+    for n in SENARYOLAR:
+        tutar = aylik_maliyet(n, FIYAT, KOTA)
+        ax.scatter(n, float(tutar), color="#143352", zorder=3)
+        etiket = f"{tutar:.2f}".replace(".", ",") + " USD"
+        ax.annotate(etiket, (n, float(tutar)), xytext=(0, 10),
+                    textcoords="offset points", ha="right" if n == max(x) else "left")
+    ax.set(xlabel="Günlük istek (bin)", ylabel="Aylık API maliyeti (USD)", ylim=(0, max(y)*1.16))
+    ax.xaxis.set_major_formatter(lambda deger, konum: f"{deger / 1000:g}")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", alpha=0.2)
+    fig.savefig(CIKTI / "maliyet.png", dpi=180)
+    plt.close(fig)
+
+
+def main():
+    CIKTI.mkdir(exist_ok=True)
+    with (CIKTI / "senaryolar.csv").open("w", newline="", encoding="utf-8-sig") as dosya:
+        yaz = csv.writer(dosya)
+        yaz.writerow(["gunluk_istek", "aylik_istek", "ucretli_istek", "api_usd",
+                      "sabit_usd", "toplam_gider_usd", "gelir_usd", "kar_usd"])
+        print("İstek/gün | API (USD/ay) | Kâr (USD/ay)")
+        for n in SENARYOLAR:
+            adet = n * GUN
+            api = aylik_maliyet(n, FIYAT, KOTA)
+            yaz.writerow([n, adet, max(0, adet - KOTA), api, SABIT, api + SABIT,
+                          adet * GELIR, kar(adet)])
+            print(f"{n:9} | {api:12.2f} | {kar(adet):12.2f}")
+
+    esik = ilk_kar()
+    gunluk_kar = (esik + GUN - 1) // GUN  # Yukarı yuvarla.
+    metin = (
+        f"Her fotoğrafa tek etiketleme işlemi uygulandığında aylık ilk {KOTA} istek ücretsizdir.\n"
+        f"İlk ücret ayın {KOTA + 1} numaralı isteğinde oluşur ve sabit trafikte bunun için günde en az {KOTA // GUN + 1} istek gerekir.\n"
+        f"Ayda {SINIR} isteği aşan bölümde birim maliyet düştüğü için grafiğin eğimi azalır.\n"
+        f"İstek başına {GELIR} USD gelir ve ayda {SABIT} USD sabit gider varsayımıyla ilk pozitif kâr {esik} aylık istekte oluşur.\n"
+        f"Bu nedenle {GUN} günlük ayda sabit trafikle günde en az {gunluk_kar} satış gerekir ve ek giderler bu eşiği yükseltebilir.\n"
+    )
+    print(metin)
+    (CIKTI / "degerlendirme.md").write_text(metin, encoding="utf-8")
+    grafik()
+
+
+if __name__ == "__main__":
+    main()
