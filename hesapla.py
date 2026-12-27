@@ -6,7 +6,7 @@ from pathlib import Path
 
 KLASOR = Path(__file__).resolve().parent
 CIKTI = KLASOR / "outputs"
-SENARYOLAR = [1_000, 100_000, 1_000_000]
+SENARYOLAR = [1_000, 50_000, 100_000, 1_000_000]
 
 # JSON'daki ondalıkları doğrudan ondalık sayı olarak oku.
 veri = json.loads((KLASOR / "fiyatlar.json").read_text(encoding="utf-8"), parse_float=Decimal)
@@ -70,7 +70,7 @@ def grafik():
         tutar = aylik_maliyet(n, FIYAT, KOTA)
         ax.scatter(n, float(tutar), color="#143352", zorder=3)
         etiket = f"{tutar:.2f}".replace(".", ",") + " USD"
-        ax.annotate(etiket, (n, float(tutar)), xytext=(0, 10 if n == max(x) else 26),
+        ax.annotate(etiket, (n, float(tutar)), xytext=(0, 72 if n == 50_000 else (10 if n == max(x) else 26)),
                     textcoords="offset points", ha="right" if n == max(x) else "center",
                     arrowprops={"arrowstyle": "-", "color": "#567080"})
     ax.set_xlim(-90000, max(x)*1.05)

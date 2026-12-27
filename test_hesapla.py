@@ -15,7 +15,7 @@ class TarifeTesti(unittest.TestCase):
         self.assertEqual(aylik_maliyet(5000001, FIYAT, KOTA, 1), Decimal("7498.501"))
 
     def test_senaryolar(self):
-        for n, tutar in [(1000, "43.5"), (100000, "4498.5"), (1000000, "32498.5")]:
+        for n, tutar in [(1000, "43.5"), (50000, "2248.5"), (100000, "4498.5"), (1000000, "32498.5")]:
             self.assertEqual(aylik_maliyet(n, FIYAT, KOTA), Decimal(tutar))
 
     def test_kar(self):
