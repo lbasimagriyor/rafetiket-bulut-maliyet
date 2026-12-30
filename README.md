@@ -2,7 +2,34 @@
 
 Bir çevrim içi mağaza, fotoğrafları için otomatik kategori önerisi alırsa aylık etiketleme gideri ne olur? RafEtiket bu ürün fikrinin maliyetini ve hangi hacimde kâra geçebileceğini hesaplar. Bir fotoğraf bir Label Detection işlemi ve bir satış sayılır. Simülasyon gerçek fotoğraf, bulut hesabı, API anahtarı veya ödeme gerektirmez.
 
-## Çalıştırma
+## Masaüstü uygulaması
+
+![RafEtiket masaüstü uygulamasında 50.000 istek senaryosu](arayuz.png)
+
+Windows için hazırlanmış RafEtiket.exe dosyasını çift tıklayın. Python veya internet gerekmez. Uygulama paketleme sırasındaki fiyat tablosunu içerir. Kaynak koddan çalıştırmak için proje klasöründe aşağıdaki komutları kullanın.
+
+```sh
+python -m pip install -r requirements-gui.txt
+python masaustu.py
+python -m unittest -v arayuz_test
+```
+
+- Bir satırı seçin veya günlük hacmi girip **Hesapla** düğmesine basın. Enter da aynı işlemi yapar. Tam sayılarda binlik ayırıcı olarak nokta kullanabilirsiniz. Fiyatlarda virgül veya nokta ondalık ayırıcıdır.
+- Gün sayısı, ücretsiz kota, standart fiyat, satış geliri ve sabit gider değiştirilebilir. İkinci ücretli kademenin sınırı ve fiyatı JSON dosyasından gelir. **Varsayılanlara dön** tüm alanları sıfırlar ve 50.000 istek örneğine döner.
+- **Hesap detayı** ücretli istekleri kademelere ayırır. Turuncu işaret ilk pozitif aylık kârı gösterir. Fiyatları değiştirince ileride yeniden zarar oluşabilir. Grafik üzerinde gezerek farklı hacimlerin değerlerini okuyabilirsiniz.
+- **CSV kaydet** dört örnekle birlikte özel senaryoyu, kullanılan fiyatları ve giderleri kaydeder. Excel için alan ayırıcı noktalı virgül, ondalık ayırıcı virgüldür. **PNG** seçilen grafiği kaydeder. Sunum denemeleri kendi seçtiğiniz dosyalara yazılır.
+- **Resmî tarifeyi aç** dış tarayıcıda Google Cloud fiyat sayfasına gider. Hesaplar yerel olarak yapılır.
+
+### Windows uygulamasını oluşturma
+
+Python 3.12 ile temiz bir sanal ortamda proje kökünden çalıştırın. Kurulum gerektirmeyen uygulama dist klasörüne yazılır. JSON dosyasında kalıcı değişiklik yaparsanız uygulamayı yeniden paketleyin.
+
+```powershell
+python -m pip install -r requirements-gui.txt pyinstaller==6.22.3
+python -m PyInstaller --onefile --windowed --name RafEtiket --icon rafetiket.ico --add-data "fiyatlar.json:." --exclude-module matplotlib masaustu.py
+```
+
+## Terminalden çalıştırma
 
 Python 3.12 ile sınandı. Proje klasöründe terminal açıp aşağıdaki komutları çalıştırın. İlk kurulum için internet gerekir. Sonraki çalıştırmalar çevrim dışı yapılabilir.
 
@@ -49,7 +76,7 @@ Aylık adet N = günlük istek × 30. Standart adet = max(0, min(N, 5.000.000) �
 - Her çağrı satış sayılır. Yeniden denemeler ve ücretsiz kullanıcılar geliri değiştirebilir.
 - Vergiler, ağ ve depolama giderleri kapsam dışındadır.
 - Etiket doğruluğu, müşteri talebi ve satış fiyatı pilot çalışmayla doğrulanmamıştır.
-- Kâr araması, birim gelir iki ücretli tarifeden de yüksekken çalışır. Farklı fiyat yapıları için algoritma gözden geçirilmelidir.
+- Terminaldeki kâr araması, birim gelir iki ücretli tarifeden de yüksekken çalışır. Farklı fiyat yapıları için algoritma gözden geçirilmelidir.
 
 ## Belgeler
 

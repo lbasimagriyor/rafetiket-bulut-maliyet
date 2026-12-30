@@ -2,6 +2,10 @@
 
 ## 0–1 dakika | Canlı çalıştırma
 
+RafEtiket.exe dosyasını aç. 1.000 satırına tıkla ve **Hesap detayı** ile 29.000 ücretli isteği göster. Kota 2.000 olursa ücretin 1,50 USD düşeceğini önceden söyle. Kotayı değiştirip Enter tuşuna bas. Sonuç 42 USD olmalı. **Varsayılanlara dön** ile başlangıç örneğine geri gel. 1.000.000 satırına tıkla ve **API maliyeti** sekmesinde indirimle değişen eğimi göster.
+
+### Terminal alternatifi
+
 Terminali proje klasöründe aç. Önceden bağımlılıkları kur. `python hesapla.py` çalıştır ve CSV’yi aç. Günde 1.000 fotoğrafın ayda 30.000 işlem ettiğini anlat. Kotayı bir kez çıkarıp 29.000 × 0,0015 = 43,50 USD hesabını göster. Toplam giderin neden 163,50 USD olduğunu açıkla.
 
 ## 1–2 dakika | Akış ve yorum
@@ -39,3 +43,12 @@ python -c "from hesapla import kar; print(kar(2633*30), kar(2634*30))"
 | if __name__ | Dosya doğrudan çalıştırılınca main çağrılır. Testlerin içe aktarması çıktıların üzerine yazmaz. |
 
 Program açılmazsa [sonuç görselini](sunum_yedegi.png) ve raporu kullan. Sunumdan önce altı testi çalıştır ve formülleri koda bakmadan bir örnek üzerinde açıkla.
+
+## Masaüstü kodunun mantığı
+
+- Window.calculate girişleri doğrular ve bir Model oluşturur. Bir alan geçersizse önceki sonuçlar korunur.
+- Model.row maliyeti hesapla.py içindeki aylik_maliyet fonksiyonundan alır. Gelirden API ve sabit gideri çıkarır.
+- Model.first_profit her kademenin başındaki kârı taşır. Ek satış başına katkı pozitifse kalan açığı katkıya böler, aşağı yuvarlar ve bir ekler. Böylece başabaş noktasından kesinlikle büyük ilk satış sayısını bulur. Sonuç o kademeyi aşıyorsa sonraki kademede tekrar hesaplar.
+- Terminaldeki ikili arama sürekli artan kâr varsayar. Arayüzde fiyatlar değişebildiği için kâr azalabilir. Bu nedenle her kademeyi ayrı kontrol ederiz.
+- Chart.paintEvent günlük istekleri yatay, aylık dolar tutarlarını dikey konuma çevirir. Tarife sınırlarının iki tarafındaki noktaları çizgiyle birleştirir.
+- Tablo satırına tıklamak günlük hacmi değiştirip aynı hesabı çağırır. Kaydet düğmeleri seçilen konuma tablo veya grafik yazar.
